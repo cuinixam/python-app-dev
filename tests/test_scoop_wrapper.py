@@ -167,6 +167,31 @@ def test_get_installed_tools(scoop_dir: Path) -> None:
     assert tool.get_all_required_paths() == [scoop_dir.joinpath("apps/app3/1.0/bin")]
 
 
+@pytest.mark.parametrize(
+    ("manifest_names", "expected_manifest_name"),
+    [
+        pytest.param(["scoop-manifest.json"], "scoop-manifest.json", id="new name only"),
+        pytest.param(["manifest.json"], "manifest.json", id="old name only"),
+        pytest.param(["scoop-manifest.json", "manifest.json"], "scoop-manifest.json", id="both"),
+        pytest.param([], None, id="no manifest"),
+    ],
+)
+def test_get_installed_apps_finds_manifest_by_both_names(tmp_path: Path, manifest_names: list[str], expected_manifest_name: str | None) -> None:
+    scoop_dir = tmp_path / "scoop"
+    version_dir = scoop_dir / "apps" / "app1" / "1.0"
+    current_dir = scoop_dir / "apps" / "app1" / "current"
+    for app_dir in (version_dir, current_dir):
+        app_dir.mkdir(parents=True)
+        for manifest_name in manifest_names:
+            (app_dir / manifest_name).write_text(json.dumps({"version": "1.0", "bin": "program.exe"}))
+    (scoop_dir / "scoop.ps1").touch()
+
+    installed_apps = create_scoop_wrapper(scoop_dir / "scoop.ps1").get_installed_apps()
+
+    expected = [version_dir / expected_manifest_name] if expected_manifest_name else []
+    assert [app.manifest_file for app in installed_apps] == expected
+
+
 def test_install(scoop_dir: Path, tmp_path: Path) -> None:
     scoop_wrapper = create_scoop_wrapper(scoop_dir / "scoop.exe")
 

@@ -39,7 +39,8 @@ Each returned `InstalledScoopApp` carries its `name`, `version`, install `path`,
 
 ```{item} REQ-SCOOP-WRAPPER-0.0.3 Collect Relevant Apps Directories
 
-   Collect all apps relevant directories (e.g. `bin`, `lib`, `etc`) which are provided in the `manifest.json` file of every Scoop app.
+   Collect all apps relevant directories (e.g. `bin`, `lib`, `etc`) which are provided in the manifest of every Scoop app.
+   The wrapper reads `scoop-manifest.json` (Scoop v0.6.0 and later) and, when that file is missing, `manifest.json`.
 ```
 
 ::: {attention}
