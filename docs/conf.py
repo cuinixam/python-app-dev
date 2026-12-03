@@ -69,7 +69,7 @@ traceability_collapse_links = True
 source_suffix = [".md", ".rst"]
 
 templates_path = ["_templates"]
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
+exclude_patterns = ["_build", "backlog", "Thumbs.db", ".DS_Store"]
 
 # copy button for code block
 extensions.append("sphinx_copybutton")

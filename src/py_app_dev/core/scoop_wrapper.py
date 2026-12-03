@@ -15,6 +15,17 @@ from .exceptions import UserNotificationException
 from .logging import logger
 from .subprocess import SubprocessExecutor, which  # nosec
 
+MANIFEST_FILE_NAMES: tuple[str, ...] = ("scoop-manifest.json", "manifest.json")
+
+
+def _find_manifest_file(version_dir: Path) -> Path | None:
+    """Return the manifest file of an app version folder, preferring the Scoop v0.6.0 name."""
+    for file_name in MANIFEST_FILE_NAMES:
+        manifest_file = version_dir / file_name
+        if manifest_file.is_file():
+            return manifest_file
+    return None
+
 
 def _semver_compare(v1: str, v2: str) -> int:
     """
@@ -273,7 +284,8 @@ class ScoopWrapper:
     def get_installed_apps(self) -> list[InstalledScoopApp]:
         installed_tools: list[InstalledScoopApp] = []
         self.logger.info(f"Looking for installed apps in {self.apps_directory}")
-        manifest_files = [file for file in self.apps_directory.glob("*/*/manifest.json") if "current" != file.parent.name]
+        version_dirs = [path for path in self.apps_directory.glob("*/*") if path.is_dir() and path.name != "current"]
+        manifest_files = [manifest_file for manifest_file in map(_find_manifest_file, version_dirs) if manifest_file is not None]
 
         with ThreadPoolExecutor() as executor:
             future_to_file = {executor.submit(self.parse_manifest_file, manifest_file): manifest_file for manifest_file in manifest_files}
